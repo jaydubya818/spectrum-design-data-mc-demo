@@ -20,12 +20,17 @@ allowed-tools: mcp__design-data-agent__primer, mcp__design-data-agent__query_tok
 resolving, diffing, and authoring spec-conformant tokens and components from any dataset
 on the local filesystem.
 
-Set two path variables once and reference them throughout:
+Set the token dataset path separately from the dataset root:
 
 ```bash
 export DESIGN_DATA_PATH=./packages/design-data/tokens
-export DESIGN_DATA_SPEC_PATH=./packages/design-data
+export DESIGN_DATA_ROOT="$(pwd)"
 ```
+
+`DESIGN_DATA_PATH` is the token directory used by token read, validation, and authoring
+tools. `DESIGN_DATA_ROOT` anchors relative MCP path overrides; component schemas and
+relationship documents are resolved separately from `DESIGN_DATA_COMPONENTS` or the
+installed `@adobe/spectrum-design-data` package.
 
 For Spectrum tokens with zero setup (embedded snapshot), use the `design-data` skill instead — this skill targets custom or repo-local datasets.
 
@@ -95,8 +100,11 @@ $schema=https://spectrum.adobe.com/page/design-token/
 
 Required: `id` (string) — kebab-case component ID, e.g. `button`, `action-button`
 
-Returns the component contract: `name`, `displayName`, `options`, `anatomy`, `states`,
-and `tokenBindings`.
+Returns the component JSON document and, when present, its companion
+`relationships/<id>.json` document as the `relationships` property. Component data is
+read from `DESIGN_DATA_COMPONENTS` or the installed `@adobe/spectrum-design-data`
+package; it does not come from `DESIGN_DATA_PATH` and is not changed by an active token
+cascade.
 
 ***
 
